@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ريلز كيرا</title>
 
-  <!-- معاينة المشاركة: صورة وعنوان فقط -->
   <meta id="ogTitle" property="og:title" content="ريلز كيرا الجديد" />
-  <meta id="ogImage" property="og:image" content="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1080&q=80" />
+  <meta id="ogImage" property="og:image" content="./صور.jpg" />
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,7 +37,6 @@
     video.active { display: block; }
     .cover.hidden { display: none; }
 
-    /* زر التشغيل في الوسط فقط */
     #playBtn {
       position: relative;
       z-index: 10;
@@ -64,8 +62,10 @@
 </head>
 <body>
   <main class="stage">
-    <img id="cover" class="cover" alt="غلاف الريلز" />
-    <video id="video" playsinline controls></video>
+    <img id="cover" class="cover" src="./صور.jpg" alt="غلاف الريلز" />
+    <video id="video" playsinline controls preload="metadata">
+      <source src="./فديو.mp4" type="video/mp4" />
+    </video>
     <button id="playBtn" type="button" aria-label="تشغيل الفيديو"></button>
   </main>
 
@@ -76,15 +76,22 @@
     const DEFAULTS = {
       title: "ريلز كيرا الجديد",
       details: "تفضل الريلز",
-      cover: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1080&q=80",
-      video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      cover: "./صور.jpg",
+      video: "./فديو.mp4",
       url: "./index.html"
     };
 
     function getData() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : { ...DEFAULTS };
+        if (!raw) return { ...DEFAULTS };
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULTS,
+          ...parsed,
+          cover: parsed.cover || DEFAULTS.cover,
+          video: parsed.video || DEFAULTS.video
+        };
       } catch (_) {
         return { ...DEFAULTS };
       }
@@ -94,8 +101,12 @@
       document.title = d.title;
       document.getElementById("ogTitle").setAttribute("content", d.title);
       document.getElementById("ogImage").setAttribute("content", d.cover);
-      document.getElementById("cover").src = d.cover;
-      document.getElementById("video").src = d.video;
+
+      const coverEl = document.getElementById("cover");
+      const vidEl = document.getElementById("video");
+      coverEl.src = d.cover;
+      vidEl.src = d.video;
+      vidEl.load();
     }
 
     if ("serviceWorker" in navigator) {
