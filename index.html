@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ريلز كيرا</title>
+
+  <!-- معاينة المشاركة: صورة وعنوان فقط -->
+  <meta id="ogTitle" property="og:title" content="ريلز كيرا الجديد" />
+  <meta id="ogImage" property="og:image" content="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1080&q=80" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover, video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    video { display: none; background: #000; }
+    video.active { display: block; }
+    .cover.hidden { display: none; }
+
+    /* زر التشغيل في الوسط فقط */
+    #playBtn {
+      position: relative;
+      z-index: 10;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background: rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #playBtn::before {
+      content: "";
+      margin-right: -6px;
+      border-style: solid;
+      border-width: 18px 0 18px 32px;
+      border-color: transparent transparent transparent #fff;
+    }
+    #playBtn.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <img id="cover" class="cover" alt="غلاف الريلز" />
+    <video id="video" playsinline controls></video>
+    <button id="playBtn" type="button" aria-label="تشغيل الفيديو"></button>
+  </main>
+
+  <script>
+    const STORE_KEY = "KIRA_REEL_DATA_V2";
+    const CHAN_NAME = "KIRA_REEL_SYNC_V2";
+
+    const DEFAULTS = {
+      title: "ريلز كيرا الجديد",
+      details: "تفضل الريلز",
+      cover: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1080&q=80",
+      video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      url: "./index.html"
+    };
+
+    function getData() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : { ...DEFAULTS };
+      } catch (_) {
+        return { ...DEFAULTS };
+      }
+    }
+
+    function applyData(d) {
+      document.title = d.title;
+      document.getElementById("ogTitle").setAttribute("content", d.title);
+      document.getElementById("ogImage").setAttribute("content", d.cover);
+      document.getElementById("cover").src = d.cover;
+      document.getElementById("video").src = d.video;
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    applyData(getData());
+
+    document.getElementById("playBtn").addEventListener("click", async () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch (_) {}
+      }
+
+      document.getElementById("cover").classList.add("hidden");
+      document.getElementById("playBtn").classList.add("hidden");
+
+      const vid = document.getElementById("video");
+      vid.classList.add("active");
+      try { await vid.play(); } catch (_) {}
+    });
+
+    if ("BroadcastChannel" in window) {
+      const ch = new BroadcastChannel(CHAN_NAME);
+      ch.onmessage = (e) => {
+        if (e.data && e.data.type === "UPDATED" && e.data.data) {
+          applyData({ ...DEFAULTS, ...e.data.data });
+        }
+      };
+    }
+  </script>
+</body>
+</html>

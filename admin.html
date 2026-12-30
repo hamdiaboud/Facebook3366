@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIRA ADMIN</title>
+  <style>
+    :root {
+      --bg: #060608;
+      --box: #120b0e;
+      --red: #e1062c;
+      --border: #33121a;
+      --text: #f6f6f8;
+      --muted: #a8a8b3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #35050e 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .gate {
+      max-width: 390px;
+      margin: 15vh auto;
+      background: var(--box);
+      border: 1px solid var(--red);
+      box-shadow: 0 0 30px rgba(225, 6, 44, 0.35);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+    }
+    .logo {
+      color: var(--red);
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+    }
+    .dash { display: none; max-width: 900px; margin: 0 auto; flex-direction: column; gap: 18px; }
+    .dash.show { display: flex; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--box);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .card h2 {
+      color: var(--red);
+      font-size: 18px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    label { display: block; color: var(--muted); font-size: 13px; margin: 10px 0 6px; }
+    input, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #3d1620;
+      background: #090709;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--red); }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e1062c, #7c0017);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status { margin-top: 10px; font-size: 13px; color: #ff6b81; min-height: 18px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .top a { color: #ff4d6d; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <section id="gate" class="gate">
+    <div class="logo">KIRA</div>
+    <p style="color:var(--muted);font-size:14px;">أدخل كلمة المرور للدخول</p>
+    <input id="pass" type="password" placeholder="kira" />
+    <button id="loginBtn" type="button">دخول</button>
+    <div id="gateMsg" class="status"></div>
+  </section>
+
+  <main id="dash" class="dash">
+    <div class="card top">
+      <div>
+        <div class="logo" style="font-size:20px;margin:0;">KIRA PANEL</div>
+        <small style="color:var(--muted);">إرسال الإشعارات وتعديل صفحة المستخدم</small>
+      </div>
+      <a href="./index.html" target="_blank">فتح صفحة المستخدم ↗</a>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. إرسال إشعار</h2>
+        <label>العنوان</label>
+        <input id="nTitle" value="هناك ريلز جديد للمشاهدة" />
+        <label>التفاصيل</label>
+        <textarea id="nBody" rows="2">تفضل الريلز</textarea>
+        <label>رابط صورة الريلز</label>
+        <input id="nImage" />
+        <label>رابط الريلز عند الضغط</label>
+        <input id="nUrl" />
+        <button id="sendBtn" type="button">إرسال الإشعار</button>
+        <div id="nMsg" class="status"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. تعديل صفحة المستخدم</h2>
+        <label>عنوان الريلز</label>
+        <input id="rTitle" />
+        <label>رابط الفيديو (MP4)</label>
+        <input id="rVideo" />
+        <label>رابط صورة الغلاف</label>
+        <input id="rCover" />
+        <label>رابط الريلز</label>
+        <input id="rUrl" />
+        <button id="saveBtn" type="button">حفظ التعديلات</button>
+        <div id="rMsg" class="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORE_KEY = "KIRA_REEL_DATA_V2";
+    const CHAN_NAME = "KIRA_REEL_SYNC_V2";
+
+    const DEFAULTS = {
+      title: "ريلز كيرا الجديد",
+      details: "تفضل الريلز",
+      cover: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1080&q=80",
+      video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      url: "./index.html"
+    };
+
+    function getData() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : { ...DEFAULTS };
+      } catch (_) {
+        return { ...DEFAULTS };
+      }
+    }
+
+    function setData(d) {
+      const merged = { ...DEFAULTS, ...d };
+      localStorage.setItem(STORE_KEY, JSON.stringify(merged));
+      if ("BroadcastChannel" in window) {
+        const ch = new BroadcastChannel(CHAN_NAME);
+        ch.postMessage({ type: "UPDATED", data: merged });
+        ch.close();
+      }
+      return merged;
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      if (document.getElementById("pass").value.trim() !== "kira") {
+        document.getElementById("gateMsg").textContent = "كلمة المرور غير صحيحة.";
+        return;
+      }
+      document.getElementById("gate").style.display = "none";
+      document.getElementById("dash").classList.add("show");
+
+      const d = getData();
+      document.getElementById("nImage").value = d.cover;
+      document.getElementById("nUrl").value = d.url;
+      document.getElementById("rTitle").value = d.title;
+      document.getElementById("rVideo").value = d.video;
+      document.getElementById("rCover").value = d.cover;
+      document.getElementById("rUrl").value = d.url;
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      setData({
+        title: document.getElementById("rTitle").value.trim(),
+        video: document.getElementById("rVideo").value.trim(),
+        cover: document.getElementById("rCover").value.trim(),
+        url: document.getElementById("rUrl").value.trim()
+      });
+      document.getElementById("rMsg").textContent = "تم حفظ التعديلات بنجاح.";
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("nMsg");
+      if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+        msg.textContent = "المتصفح لا يدعم الإشعارات.";
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        msg.textContent = "يرجى السماح بالإشعارات أولاً.";
+        return;
+      }
+      const reg = await navigator.serviceWorker.register("./sw.js");
+      await navigator.serviceWorker.ready;
+      const payload = {
+        title: document.getElementById("nTitle").value.trim(),
+        body: document.getElementById("nBody").value.trim(),
+        image: document.getElementById("nImage").value.trim(),
+        url: document.getElementById("nUrl").value.trim()
+      };
+      if (reg.active) {
+        reg.active.postMessage({ type: "KIRA_NOTIFY", payload });
+        msg.textContent = "تم إرسال الإشعار.";
+      }
+    });
+  </script>
+</body>
+</html>
