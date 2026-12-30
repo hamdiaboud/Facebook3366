@@ -1,72 +1,148 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ريلز كيرا</title>
+  <meta charset="UTF-8">
 
-  <meta id="ogTitle" property="og:title" content="ريلز كيرا الجديد" />
-  <meta id="ogImage" property="og:image" content="./jjjk6.jpg" />
-م
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <meta name="theme-color" content="#000000">
+
+  <title>ريلز كيرا الجديد</title>
+
+  <!-- Messenger / Facebook Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ريلز كيرا الجديد">
+  <meta property="og:description" content="تفضل الريلز">
+  <meta property="og:image"
+        content="https://hamdiaboud.github.io/Facebook3366/jjjk6.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="KIRA REELS">
+  <meta property="og:url"
+        content="https://hamdiaboud.github.io/Facebook3366/">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ريلز كيرا الجديد">
+  <meta name="twitter:image"
+        content="https://hamdiaboud.github.io/Facebook3366/jjjk6.jpg">
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     html, body {
       width: 100%;
       height: 100%;
       background: #000;
       overflow: hidden;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, sans-serif;
     }
+
     .stage {
       position: relative;
       width: 100vw;
+      height: 100vh;
       height: 100dvh;
       background: #000;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
-    .cover, video {
+
+    .cover,
+    video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    video { display: none; background: #000; }
-    video.active { display: block; }
-    .cover.hidden { display: none; }
+
+    .cover {
+      display: block;
+      z-index: 1;
+    }
+
+    video {
+      display: none;
+      background: #000;
+      z-index: 2;
+    }
+
+    video.active {
+      display: block;
+    }
+
+    .cover.hidden {
+      display: none;
+    }
 
     #playBtn {
-      position: relative;
+      position: absolute;
       z-index: 10;
       width: 88px;
       height: 88px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      background: rgba(0, 0, 0, 0.65);
+      border: 2px solid rgba(255,255,255,.9);
+      background: rgba(0,0,0,.65);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+
     #playBtn::before {
       content: "";
       margin-right: -6px;
       border-style: solid;
       border-width: 18px 0 18px 32px;
-      border-color: transparent transparent transparent #fff;
+      border-color:
+        transparent
+        transparent
+        transparent
+        #fff;
     }
-    #playBtn.hidden { display: none; }
+
+    #playBtn.hidden {
+      display: none;
+    }
   </style>
 </head>
+
 <body>
+
   <main class="stage">
-    <img id="cover" class="cover" src="./صور.jpg" alt="غلاف الريلز" />
-    <video id="video" playsinline controls preload="metadata">
-      <source src="./فديو.mp4" type="video/mp4" />
+
+    <!-- KIRA COVER -->
+    <img
+      id="cover"
+      class="cover"
+      src="https://hamdiaboud.github.io/Facebook3366/jjjk6.jpg"
+      alt="KIRA REELS"
+    >
+
+    <!-- VIDEO -->
+    <video
+      id="video"
+      playsinline
+      controls
+      preload="metadata"
+    >
+      <source src="./فديو.mp4" type="video/mp4">
     </video>
-    <button id="playBtn" type="button" aria-label="تشغيل الفيديو"></button>
+
+    <!-- PLAY -->
+    <button
+      id="playBtn"
+      type="button"
+      aria-label="تشغيل الفيديو">
+    </button>
+
   </main>
 
   <script>
@@ -76,7 +152,7 @@
     const DEFAULTS = {
       title: "ريلز كيرا الجديد",
       details: "تفضل الريلز",
-      cover: "./صور.jpg",
+      cover: "./jjjk6.jpg",
       video: "./فديو.mp4",
       url: "./index.html"
     };
@@ -84,58 +160,124 @@
     function getData() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
+
         if (!raw) return { ...DEFAULTS };
+
         const parsed = JSON.parse(raw);
+
         return {
           ...DEFAULTS,
           ...parsed,
-          cover: parsed.cover || DEFAULTS.cover,
+
+          // إصلاح مسار الصورة القديمة
+          cover:
+            !parsed.cover ||
+            parsed.cover === "./صور.jpg"
+              ? DEFAULTS.cover
+              : parsed.cover,
+
           video: parsed.video || DEFAULTS.video
         };
-      } catch (_) {
+
+      } catch (error) {
         return { ...DEFAULTS };
       }
     }
 
-    function applyData(d) {
+    function applyData(data) {
+
+      const d = {
+        ...DEFAULTS,
+        ...data
+      };
+
       document.title = d.title;
-      document.getElementById("ogTitle").setAttribute("content", d.title);
-      document.getElementById("ogImage").setAttribute("content", d.cover);
 
-      const coverEl = document.getElementById("cover");
-      const vidEl = document.getElementById("video");
-      coverEl.src = d.cover;
-      vidEl.src = d.video;
-      vidEl.load();
-    }
+      const ogTitle = document.querySelector(
+        'meta[property="og:title"]'
+      );
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+      const ogImage = document.querySelector(
+        'meta[property="og:image"]'
+      );
 
-    applyData(getData());
+      const cover = document.getElementById("cover");
+      const video = document.getElementById("video");
 
-    document.getElementById("playBtn").addEventListener("click", async () => {
-      if ("Notification" in window && Notification.permission === "default") {
-        try { await Notification.requestPermission(); } catch (_) {}
+      if (ogTitle) {
+        ogTitle.setAttribute("content", d.title);
       }
 
-      document.getElementById("cover").classList.add("hidden");
-      document.getElementById("playBtn").classList.add("hidden");
+      if (ogImage) {
+        ogImage.setAttribute(
+          "content",
+          "https://hamdiaboud.github.io/Facebook3366/jjjk6.jpg"
+        );
+      }
 
-      const vid = document.getElementById("video");
-      vid.classList.add("active");
-      try { await vid.play(); } catch (_) {}
+      cover.src = d.cover || DEFAULTS.cover;
+
+      video.src = d.video || DEFAULTS.video;
+      video.load();
+    }
+
+    // SERVICE WORKER
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./sw.js")
+          .catch(() => {});
+      });
+    }
+
+    // LOAD DATA
+    applyData(getData());
+
+    // PLAY VIDEO
+    const playBtn = document.getElementById("playBtn");
+    const cover = document.getElementById("cover");
+    const video = document.getElementById("video");
+
+    playBtn.addEventListener("click", async () => {
+
+      cover.classList.add("hidden");
+      playBtn.classList.add("hidden");
+
+      video.classList.add("active");
+
+      try {
+        await video.play();
+      } catch (error) {
+        video.controls = true;
+      }
+
     });
 
+    // BROADCAST CHANNEL SYNC
     if ("BroadcastChannel" in window) {
+
       const ch = new BroadcastChannel(CHAN_NAME);
-      ch.onmessage = (e) => {
-        if (e.data && e.data.type === "UPDATED" && e.data.data) {
-          applyData({ ...DEFAULTS, ...e.data.data });
+
+      ch.onmessage = (event) => {
+
+        if (
+          event.data &&
+          event.data.type === "UPDATED" &&
+          event.data.data
+        ) {
+
+          applyData({
+            ...DEFAULTS,
+            ...event.data.data
+          });
+
         }
+
       };
+
     }
+
   </script>
+
 </body>
 </html>
